@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlacementAI | Student Analytics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">✦ Placement<span>AI</span></div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <a href="/" class="menu active">▦ Dashboard</a>
+        <a href="#assessment" class="menu">◈ Student Assessment</a>
+        <a href="#result" class="menu">◎ Prediction Results</a>
+        <a href="#recommendations" class="menu">✧ Recommendations</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">AI</div>
+                <div>
+                    <strong>Placement Portal</strong>
+                    <small>Student Analytics</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2>Student Dashboard</h2>
+                <p>AI-powered performance and placement analysis</p>
+            </div>
+
+            <div class="top-right">
+                <span class="status">● System Online</span>
+                <div class="avatar">🎓</div>
+            </div>
+        </header>
+
+
+        <section class="welcome">
+            <div>
+                <span class="tag">AI CAREER INTELLIGENCE</span>
+                <h1>Welcome to PlacementAI 👋</h1>
+                <p>
+                    Discover your strengths, evaluate your skills
+                    and improve your placement readiness.
+                </p>
+            </div>
+            <div class="welcome-icon">🎯</div>
+        </section>
+
+
+        <!-- OVERVIEW CARDS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">🎓</div>
+                <p>AI MODEL</p>
+                <h2>Random Forest</h2>
+                <small>Machine Learning</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">📊</div>
+                <p>ANALYSIS</p>
+                <h2>7 Features</h2>
+                <small>Academic and technical inputs</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">⚡</div>
+                <p>PLATFORM</p>
+                <h2>PlacementAI</h2>
+                <small>Student assessment portal</small>
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT FORM -->
+        <section class="content-card" id="assessment">
+
+            <div class="section-heading">
+                <div>
+                    <span class="tag">STUDENT ASSESSMENT</span>
+                    <h2>Enter Student Information</h2>
+                    <p>Provide your academic and technical details.</p>
+                </div>
+                <span class="heading-icon">📝</span>
+            </div>
+
+            <form method="POST">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>CGPA</label>
+                        <input type="number" name="cgpa"
+                               min="0" max="10" step="0.01"
+                               value="{{ student.get('CGPA', 8.0) }}"
+                               placeholder="Enter CGPA" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Programming Skills</label>
+                        <input type="number" name="programming"
+                               min="0" max="100"
+                               value="{{ student.get('Programming_Skills', 70) }}"
+                               placeholder="0-100" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Aptitude Skills</label>
+                        <input type="number" name="aptitude"
+                               min="0" max="100"
+                               value="{{ student.get('Aptitude', 65) }}"
+                               placeholder="0-100" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Communication Skills</label>
+                        <input type="number" name="communication"
+                               min="0" max="100"
+                               value="{{ student.get('Communication', 70) }}"
+                               placeholder="0-100" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Technical Skills</label>
+                        <input type="number" name="technical"
+                               min="0" max="100"
+                               value="{{ student.get('Technical_Skills', 70) }}"
+                               placeholder="0-100" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Number of Projects</label>
+                        <input type="number" name="projects"
+                               min="0" max="20"
+                               value="{{ student.get('Projects', 2) }}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label>Number of Internships</label>
+                        <input type="number" name="internships"
+                               min="0" max="10"
+                               value="{{ student.get('Internships', 1) }}"
+                               required>
+                    </div>
+
+                </div>
+
+                <button class="predict-btn" type="submit">
+                    ✨ Predict Placement Readiness
+                </button>
+
+            </form>
+        </section>
+
+
+        {% if result %}
+
+        <!-- RESULT -->
+        <section class="content-card result-card" id="result">
+
+            <div class="section-heading">
+                <div>
+                    <span class="tag">AI PREDICTION</span>
+                    <h2>Placement Readiness Result</h2>
+                </div>
+                <span class="heading-icon">🏆</span>
+            </div>
+
+            <div class="prediction-box">
+                <div>
+                    <p>Predicted Status</p>
+                    <h1>{{ result }}</h1>
+                    <small>Based on the trained demonstration model</small>
+                </div>
+
+                <div class="confidence">
+                    <strong>{{ confidence }}%</strong>
+                    <span>Model confidence</span>
+                </div>
+            </div>
+
+            <p class="notice">
+                Model confidence is not the probability of receiving a job offer.
+            </p>
+
+            <h3>Student Skill Analysis</h3>
+
+            {% for key, value in student.items() %}
+
+                {% if key in [
+                    'Programming_Skills',
+                    'Aptitude',
+                    'Communication',
+                    'Technical_Skills'
+                ] %}
+
+                <div class="skill-row">
+                    <div class="skill-label">
+                        <span>{{ key.replace('_', ' ') }}</span>
+                        <strong>{{ value }}%</strong>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: {{ value }}%">
+                        </div>
+                    </div>
+                </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- RECOMMENDATIONS -->
+        <section class="content-card" id="recommendations">
+
+            <div class="section-heading">
+                <div>
+                    <span class="tag">CAREER DEVELOPMENT</span>
+                    <h2>Personalized Recommendations</h2>
+                    <p>Suggested areas for improvement.</p>
+                </div>
+                <span class="heading-icon">💡</span>
+            </div>
+
+            {% for item in recommendations %}
+
+                <div class="recommendation">
+                    <span>✦</span>
+                    <p>{{ item }}</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        {% endif %}
+
+
+        <footer>
+            <p>© 2026 PlacementAI | AI & Machine Learning Project</p>
+            <p>Designed for Student Career Development</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
